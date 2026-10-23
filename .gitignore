@@ -1,6 +1,6 @@
-﻿# Ignore Visual Studio build outputs
-bin/
-obj/
+﻿# Ignore .NET / Visual Studio build outputs (anywhere in repo)
+**/bin/
+**/obj/
 
 # Ignore user-specific settings
 .vs/
