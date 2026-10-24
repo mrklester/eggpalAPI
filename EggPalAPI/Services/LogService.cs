@@ -15,5 +15,10 @@ namespace EggPalAPI.Services
         {
             _logRepository.LogEggHarvest(payload);
         }
+
+        public void LogExpenses(LogExpensesPayload payload)
+        {
+            _logRepository.LogExpenses(payload);
+        }
     }
 }

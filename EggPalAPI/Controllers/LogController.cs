@@ -28,5 +28,19 @@ namespace EggPalAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPost("log-expenses")]
+        public IActionResult LogExpenses([FromBody] LogExpensesPayload payload)
+        {
+            try
+            {
+                _logService.LogExpenses(payload);
+                return Ok(new { message = "Log Expenses Successful" });
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

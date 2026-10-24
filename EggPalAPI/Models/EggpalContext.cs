@@ -19,6 +19,11 @@ public partial class EggpalContext : DbContext
 
     public virtual DbSet<Eggsize> Eggsizes { get; set; }
 
+    public virtual DbSet<Expense> Expenses { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseSqlServer("Server=DESKTOP-ELIZER\\SQLEXPRESS;Database=eggpal;Trusted_Connection=True;TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -38,6 +43,17 @@ public partial class EggpalContext : DbContext
             entity.ToTable("eggsize");
 
             entity.Property(e => e.Name)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Expense>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__expenses__3214EC07942E6DE7");
+
+            entity.ToTable("expenses");
+
+            entity.Property(e => e.Category)
                 .HasMaxLength(100)
                 .IsUnicode(false);
         });
