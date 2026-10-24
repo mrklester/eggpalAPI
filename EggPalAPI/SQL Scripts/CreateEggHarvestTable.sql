@@ -1,0 +1,10 @@
+CREATE TABLE eggharvest 
+(
+	Id INT IDENTITY(1,1) PRIMARY KEY,
+	HarvestDate DATE NOT NULL,
+	Small INT NOT NULL,
+	Medium INT NOT NULL,
+	Large INT NOT NULL,
+	XLarge INT NOT NULL,
+	TotalQuantity INT NOT NULL,
+);
