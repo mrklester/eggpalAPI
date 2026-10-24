@@ -33,5 +33,24 @@ namespace EggPalAPI.Repository
 				throw;
 			}
         }
+
+        public void LogExpenses(LogExpensesPayload payload)
+        {
+            try
+            {
+                var log = new Expense
+                {
+                    Amount = payload.Amount,
+                    Category = payload.Category,
+                    LogDate = DateOnly.FromDateTime(DateTime.UtcNow)
+                };
+                _context.Expenses.Add(log);
+                _context.SaveChanges();
+            }
+            catch(Exception)
+            {
+                throw;
+            }
+        }
     }
 }
