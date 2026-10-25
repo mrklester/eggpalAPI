@@ -42,5 +42,19 @@ namespace EggPalAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPost("log-sales")]
+        public IActionResult LogSales([FromBody] LogSalesPayload payload)
+        {
+            try
+            {
+                _logService.LogSales(payload);
+                return Ok(new {message = "Log Sales Sucessfull"});
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

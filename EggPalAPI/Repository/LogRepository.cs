@@ -52,5 +52,23 @@ namespace EggPalAPI.Repository
                 throw;
             }
         }
+
+        public void LogSales(LogSalesPayload payload)
+        {
+            try
+            {
+                var log = new Sale
+                {
+                    Amount = payload.Amount,
+                    EggSize = payload.EggSize
+                };
+                _context.Sales.Add(log);
+                _context.SaveChanges();
+            }
+            catch(Exception)
+            {
+                throw;
+            }
+        }
     }
 }
