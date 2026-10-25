@@ -20,5 +20,10 @@ namespace EggPalAPI.Services
         {
             _logRepository.LogExpenses(payload);
         }
+
+        public void LogSales(LogSalesPayload payload)
+        {
+            _logRepository.LogSales(payload);
+        }
     }
 }
