@@ -1,0 +1,59 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using EggPalAPI.Services;
+
+namespace EggPalAPI.Controllers
+{
+    [Route("api/")]
+    [ApiController]
+    public class DashboardController : ControllerBase
+    {
+        private readonly DashboardService _dashboardService;
+        public DashboardController(DashboardService dashboardService)
+        {
+            _dashboardService = dashboardService;
+        }
+
+        [HttpGet("get-profit")]
+        public IActionResult GetProfit()
+        {
+            try
+            {
+                var profit = _dashboardService.GetProfit();
+                return Ok(new { profit = profit });
+            }
+            catch(Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("get-sales")]
+        public IActionResult GetSales()
+        {
+            try
+            {
+                var sales = _dashboardService.GetSales();
+                return Ok(new { sales = sales });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("get-expenses")]
+        public IActionResult GetExpenses()
+        {
+            try
+            {
+                var expenses = _dashboardService.GetExpenses();
+                return Ok(new { expenses = expenses });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+    }
+}

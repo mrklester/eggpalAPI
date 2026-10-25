@@ -23,7 +23,9 @@ builder.Services.AddDbContext<EggpalContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnectionString")));
 
 builder.Services.AddScoped<LogRepository>();
+builder.Services.AddScoped<DashboardRepository>();
 builder.Services.AddScoped<LogService>();
+builder.Services.AddScoped<DashboardService>();
 
 
 builder.Services.AddControllers();
