@@ -55,5 +55,24 @@ namespace EggPalAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpGet("get-egg-production")]
+        public IActionResult GetEggProduction([FromQuery] int year, [FromQuery] int month)
+        {
+            try
+            {
+                if (month < 1 || month > 12)
+                {
+                    return BadRequest("Month must be between 1 and 12.");
+                }
+
+                var production = _dashboardService.GetEggProductionMonth(year, month);
+                return Ok(production);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }
