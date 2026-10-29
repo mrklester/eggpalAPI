@@ -1,4 +1,5 @@
 ﻿using EggPalAPI.Repository;
+using EggPalAPI.Models.Response;
 
 namespace EggPalAPI.Services
 {
@@ -23,6 +24,29 @@ namespace EggPalAPI.Services
         public int GetSales()
         {
             return _dashboardRepository.GetSales();
+        }
+
+        public EggProductionMonthResponse GetEggProductionMonth(int year, int month)
+        {
+            var rows = _dashboardRepository.GetEggProductionByMonth(year, month);
+
+            var response = new EggProductionMonthResponse
+            {
+                Month = month,
+                Days = rows.Select(r => new EggProductionDayResponse
+                {
+                    Date = r.HarvestDate.ToString("yyyy-MM-dd"),
+                    Totals = new EggProductionTotalsResponse
+                    {
+                        Small = r.Small,
+                        Medium = r.Medium,
+                        Large = r.Large,
+                        Xlarge = r.Xlarge
+                    }
+                }).ToList()
+            };
+
+            return response;
         }
     }
 }

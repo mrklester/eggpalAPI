@@ -1,7 +1,18 @@
 ﻿using EggPalAPI.Models;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace EggPalAPI.Repository
 {
+    public class EggProductionDayTotalsRow
+    {
+        public DateOnly HarvestDate { get; set; }
+        public int Small { get; set; }
+        public int Medium { get; set; }
+        public int Large { get; set; }
+        public int Xlarge { get; set; }
+    }
+
     public class DashboardRepository
     {
         private readonly EggpalContext _context;
@@ -27,5 +38,16 @@ namespace EggPalAPI.Repository
         {
             return _context.Expenses.Sum(e => e.Amount);
          } 
+
+        public List<EggProductionDayTotalsRow> GetEggProductionByMonth(int year, int month)
+        {
+            var sqlPath = Path.Combine(AppContext.BaseDirectory, "StoredProcedure", "ExecGetEggProductionByMonth.sql");
+            var sql = File.ReadAllText(sqlPath);
+
+            var yearParam = new SqlParameter("@year", year);
+            var monthParam = new SqlParameter("@month", month);
+
+            return _context.Database.SqlQueryRaw<EggProductionDayTotalsRow>(sql, yearParam, monthParam).ToList();
+        }
     }
 }

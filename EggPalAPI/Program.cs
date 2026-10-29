@@ -2,6 +2,7 @@ using EggPalAPI.Models;
 using Microsoft.EntityFrameworkCore;
 using EggPalAPI.Repository;
 using EggPalAPI.Services;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,8 +28,11 @@ builder.Services.AddScoped<DashboardRepository>();
 builder.Services.AddScoped<LogService>();
 builder.Services.AddScoped<DashboardService>();
 
-
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    // Ensure response matches frontend model shape (camelCase: month/days/date/totals/small...)
+    options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+});
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
