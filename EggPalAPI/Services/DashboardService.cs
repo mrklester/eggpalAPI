@@ -48,5 +48,18 @@ namespace EggPalAPI.Services
 
             return response;
         }
+
+        public List<EggProductionStatsResponse> GetEggProductionStatsBySize(int year, int month)
+        {
+            var rows = _dashboardRepository.GetEggProductionStatsBySize(year, month);
+
+            return rows.Select(r => new EggProductionStatsResponse
+            {
+                Size = r.Size,
+                Peak = r.Peak,
+                Average = r.Average,
+                Lowest = r.Lowest
+            }).ToList();
+        }
     }
 }
