@@ -13,6 +13,14 @@ namespace EggPalAPI.Repository
         public int Xlarge { get; set; }
     }
 
+    public class EggProductionStatRow
+    {
+        public string Size { get; set; } = string.Empty;
+        public int Peak { get; set; }
+        public decimal Average { get; set; }
+        public int Lowest { get; set; }
+    }
+
     public class DashboardRepository
     {
         private readonly EggpalContext _context;
@@ -48,6 +56,17 @@ namespace EggPalAPI.Repository
             var monthParam = new SqlParameter("@month", month);
 
             return _context.Database.SqlQueryRaw<EggProductionDayTotalsRow>(sql, yearParam, monthParam).ToList();
+        }
+
+        public List<EggProductionStatRow> GetEggProductionStatsBySize(int year, int month)
+        {
+            var sqlPath = Path.Combine(AppContext.BaseDirectory, "StoredProcedure", "ExecGetEggProductionStatsBySize.sql");
+            var sql = File.ReadAllText(sqlPath);
+
+            var yearParam = new SqlParameter("@year", year);
+            var monthParam = new SqlParameter("@month", month);
+
+            return _context.Database.SqlQueryRaw<EggProductionStatRow>(sql, yearParam, monthParam).ToList();
         }
     }
 }
