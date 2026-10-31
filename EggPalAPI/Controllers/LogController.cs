@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using EggPalAPI.Models.Payload;
 using EggPalAPI.Services;
+using EggPalAPI.Models.Response;
 
 namespace EggPalAPI.Controllers
 {
@@ -52,6 +53,63 @@ namespace EggPalAPI.Controllers
                 return Ok(new {message = "Log Sales Sucessfull"});
             }
             catch(Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("get-harvest-history")]
+        public IActionResult GetHarvestHistory([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+        {
+            try
+            {
+                if (page < 1 || pageSize < 1)
+                {
+                    return BadRequest("Invalid pagination parameters.");
+                }
+
+                PagedResponse<HarvestHistoryItemResponse> result = _logService.GetHarvestHistory(page, pageSize, search);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("get-sales-history")]
+        public IActionResult GetSalesHistory([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+        {
+            try
+            {
+                if (page < 1 || pageSize < 1)
+                {
+                    return BadRequest("Invalid pagination parameters.");
+                }
+
+                PagedResponse<SalesHistoryItemResponse> result = _logService.GetSalesHistory(page, pageSize, search);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("get-expenses-history")]
+        public IActionResult GetExpensesHistory([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+        {
+            try
+            {
+                if (page < 1 || pageSize < 1)
+                {
+                    return BadRequest("Invalid pagination parameters.");
+                }
+
+                PagedResponse<ExpensesHistoryItemResponse> result = _logService.GetExpensesHistory(page, pageSize, search);
+                return Ok(result);
+            }
+            catch (Exception ex)
             {
                 return BadRequest(ex.Message);
             }
