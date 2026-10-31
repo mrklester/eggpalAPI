@@ -1,5 +1,6 @@
 ﻿using EggPalAPI.Models.Payload;
 using EggPalAPI.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace EggPalAPI.Repository
 {
@@ -69,6 +70,60 @@ namespace EggPalAPI.Repository
             {
                 throw;
             }
+        }
+
+        public (List<Eggharvest> Items, int TotalCount) GetHarvestHistory(int page, int pageSize, string? search)
+        {
+            var query = _context.Eggharvests.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                if (DateOnly.TryParse(search, out var parsedDate))
+                {
+                    query = query.Where(h => h.HarvestDate == parsedDate);
+                }
+            }
+
+            query = query.OrderByDescending(h => h.HarvestDate).ThenByDescending(h => h.Id);
+
+            var total = query.Count();
+            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            return (items, total);
+        }
+
+        public (List<Sale> Items, int TotalCount) GetSalesHistory(int page, int pageSize, string? search)
+        {
+            var query = _context.Sales.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(s => s.EggSize.Contains(search));
+            }
+
+            query = query.OrderByDescending(s => s.LogData).ThenByDescending(s => s.Id);
+
+            var total = query.Count();
+            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            return (items, total);
+        }
+
+        public (List<Expense> Items, int TotalCount) GetExpensesHistory(int page, int pageSize, string? search)
+        {
+            var query = _context.Expenses.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(e => e.Category.Contains(search));
+            }
+
+            query = query.OrderByDescending(e => e.LogDate).ThenByDescending(e => e.Id);
+
+            var total = query.Count();
+            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            return (items, total);
         }
     }
 }
