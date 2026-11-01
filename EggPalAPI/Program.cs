@@ -25,8 +25,10 @@ builder.Services.AddDbContext<EggpalContext>(options =>
 
 builder.Services.AddScoped<LogRepository>();
 builder.Services.AddScoped<DashboardRepository>();
+builder.Services.AddScoped<AnalyticsRepository>();
 builder.Services.AddScoped<LogService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<AnalyticsService>();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
