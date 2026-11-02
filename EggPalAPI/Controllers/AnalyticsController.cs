@@ -42,6 +42,35 @@ namespace EggPalAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpGet("analytics/egg-production-comparison")]
+        public IActionResult GetEggProductionComparison(
+            [FromQuery] int fromYear,
+            [FromQuery] int fromMonth,
+            [FromQuery] int toYear,
+            [FromQuery] int toMonth
+        )
+        {
+            try
+            {
+                if (fromMonth < 1 || fromMonth > 12 || toMonth < 1 || toMonth > 12)
+                {
+                    return BadRequest("Month must be between 1 and 12.");
+                }
+
+                if (fromYear < 1 || toYear < 1)
+                {
+                    return BadRequest("Year must be a positive number.");
+                }
+
+                var result = _analyticsService.GetEggProductionComparison(fromYear, fromMonth, toYear, toMonth);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }
 
