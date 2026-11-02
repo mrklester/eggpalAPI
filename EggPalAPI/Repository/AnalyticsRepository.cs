@@ -1,8 +1,19 @@
 using EggPalAPI.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
 
 namespace EggPalAPI.Repository
 {
+    public class EggProductionSizeMetricsRow
+    {
+        public string Size { get; set; } = string.Empty;
+        public int Peak { get; set; }
+        public decimal Average { get; set; }
+        public int Lowest { get; set; }
+        public int Total { get; set; }
+    }
+
     public class AnalyticsRepository
     {
         private readonly EggpalContext _context;
@@ -28,6 +39,17 @@ namespace EggPalAPI.Repository
                 .Sum(e => (int?)e.Amount) ?? 0;
 
             return (sales, expenses);
+        }
+
+        public List<EggProductionSizeMetricsRow> GetEggProductionMetricsBySizeForMonth(int year, int month)
+        {
+            var sqlPath = Path.Combine(AppContext.BaseDirectory, "StoredProcedure", "ExecGetEggProductionMetricsBySize.sql");
+            var sql = File.ReadAllText(sqlPath);
+
+            var yearParam = new SqlParameter("@year", year);
+            var monthParam = new SqlParameter("@month", month);
+
+            return _context.Database.SqlQueryRaw<EggProductionSizeMetricsRow>(sql, yearParam, monthParam).ToList();
         }
     }
 }

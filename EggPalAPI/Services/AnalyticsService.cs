@@ -6,6 +6,7 @@ namespace EggPalAPI.Services
     public class AnalyticsService
     {
         private readonly AnalyticsRepository _analyticsRepository;
+        private static readonly string[] EggSizes = new[] { "small", "medium", "large", "xlarge" };
 
         public AnalyticsService(AnalyticsRepository analyticsRepository)
         {
@@ -51,6 +52,65 @@ namespace EggPalAPI.Services
                     Profit = CalcChange(fromProfit, toProfit)
                 }
             };
+        }
+
+        public AnalyticsEggProductionComparisonResponse GetEggProductionComparison(int fromYear, int fromMonth, int toYear, int toMonth)
+        {
+            var fromRows = _analyticsRepository.GetEggProductionMetricsBySizeForMonth(fromYear, fromMonth);
+            var toRows = _analyticsRepository.GetEggProductionMetricsBySizeForMonth(toYear, toMonth);
+
+            return new AnalyticsEggProductionComparisonResponse
+            {
+                From = new AnalyticsEggProductionMonthMetricsResponse
+                {
+                    Year = fromYear,
+                    Month = fromMonth,
+                    Sizes = NormalizeSizeMetrics(fromRows)
+                },
+                To = new AnalyticsEggProductionMonthMetricsResponse
+                {
+                    Year = toYear,
+                    Month = toMonth,
+                    Sizes = NormalizeSizeMetrics(toRows)
+                }
+            };
+        }
+
+        private static List<AnalyticsEggProductionSizeMetricsResponse> NormalizeSizeMetrics(List<EggProductionSizeMetricsRow> rows)
+        {
+            var dict = rows
+                .GroupBy(r => (r.Size ?? string.Empty).Trim().ToLowerInvariant())
+                .ToDictionary(g => g.Key, g => g.First());
+
+            var result = new List<AnalyticsEggProductionSizeMetricsResponse>(EggSizes.Length);
+
+            foreach (var size in EggSizes)
+            {
+                if (dict.TryGetValue(size, out var row))
+                {
+                    result.Add(new AnalyticsEggProductionSizeMetricsResponse
+                    {
+                        Size = size,
+                        Peak = row.Peak,
+                        Average = row.Average,
+                        Lowest = row.Lowest,
+                        Total = row.Total
+                    });
+                }
+                else
+                {
+                    result.Add(new AnalyticsEggProductionSizeMetricsResponse
+                    {
+                        Size = size,
+                        Peak = 0,
+                        Average = 0m,
+                        Lowest = 0,
+                        Total = 0
+                    });
+                }
+            }
+
+            return result;
         }
 
         private static AnalyticsMetricChangeResponse CalcChange(int fromValue, int toValue)
