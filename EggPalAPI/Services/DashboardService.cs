@@ -11,19 +11,21 @@ namespace EggPalAPI.Services
             _dashboardRepository = dashboardRepository;
         }
 
-        public int GetExpenses()
+        public int GetExpenses(int year, int month)
         {
-            return _dashboardRepository.GetExpenses();
+            return _dashboardRepository.GetExpensesForMonth(year, month);
         }
 
-        public int GetProfit()
+        public int GetSales(int year, int month)
         {
-            return _dashboardRepository.GetProfit();
+            return _dashboardRepository.GetSalesForMonth(year, month);
         }
 
-        public int GetSales()
+        public int GetProfit(int year, int month)
         {
-            return _dashboardRepository.GetSales();
+            var sales = _dashboardRepository.GetSalesForMonth(year, month);
+            var expenses = _dashboardRepository.GetExpensesForMonth(year, month);
+            return sales - expenses;
         }
 
         public EggProductionMonthResponse GetEggProductionMonth(int year, int month)

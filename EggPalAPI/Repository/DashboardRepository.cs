@@ -30,22 +30,27 @@ namespace EggPalAPI.Repository
             _context = context;
         }
 
-        public int GetProfit()
+        public int GetSalesForMonth(int year, int month)
         {
-            var totalSales = _context.Sales.Sum(s => s.Amount);
-            var totalExpenses = _context.Expenses.Sum(e => e.Amount);
-            return totalSales - totalExpenses;
+            var start = new DateOnly(year, month, 1);
+            var end = start.AddMonths(1).AddDays(-1);
+
+            return _context.Sales
+                .AsNoTracking()
+                .Where(s => s.LogData >= start && s.LogData <= end)
+                .Sum(s => (int?)s.Amount) ?? 0;
         }
 
-        public int GetSales()
+        public int GetExpensesForMonth(int year, int month)
         {
-            return _context.Sales.Sum(s => s.Amount);
-        }
+            var start = new DateOnly(year, month, 1);
+            var end = start.AddMonths(1).AddDays(-1);
 
-        public int GetExpenses()
-        {
-            return _context.Expenses.Sum(e => e.Amount);
-         } 
+            return _context.Expenses
+                .AsNoTracking()
+                .Where(e => e.LogDate >= start && e.LogDate <= end)
+                .Sum(e => (int?)e.Amount) ?? 0;
+        }
 
         public List<EggProductionDayTotalsRow> GetEggProductionByMonth(int year, int month)
         {

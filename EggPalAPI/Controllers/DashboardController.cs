@@ -15,11 +15,20 @@ namespace EggPalAPI.Controllers
         }
 
         [HttpGet("get-profit")]
-        public IActionResult GetProfit()
+        public IActionResult GetProfit([FromQuery] int year, [FromQuery] int month)
         {
             try
             {
-                var profit = _dashboardService.GetProfit();
+                if (month < 1 || month > 12)
+                {
+                    return BadRequest("Month must be between 1 and 12.");
+                }
+                if (year < 1)
+                {
+                    return BadRequest("Year must be a positive number.");
+                }
+
+                var profit = _dashboardService.GetProfit(year, month);
                 return Ok(new { profit = profit });
             }
             catch(Exception ex)
@@ -29,11 +38,20 @@ namespace EggPalAPI.Controllers
         }
 
         [HttpGet("get-sales")]
-        public IActionResult GetSales()
+        public IActionResult GetSales([FromQuery] int year, [FromQuery] int month)
         {
             try
             {
-                var sales = _dashboardService.GetSales();
+                if (month < 1 || month > 12)
+                {
+                    return BadRequest("Month must be between 1 and 12.");
+                }
+                if (year < 1)
+                {
+                    return BadRequest("Year must be a positive number.");
+                }
+
+                var sales = _dashboardService.GetSales(year, month);
                 return Ok(new { sales = sales });
             }
             catch (Exception ex)
@@ -43,11 +61,20 @@ namespace EggPalAPI.Controllers
         }
 
         [HttpGet("get-expenses")]
-        public IActionResult GetExpenses()
+        public IActionResult GetExpenses([FromQuery] int year, [FromQuery] int month)
         {
             try
             {
-                var expenses = _dashboardService.GetExpenses();
+                if (month < 1 || month > 12)
+                {
+                    return BadRequest("Month must be between 1 and 12.");
+                }
+                if (year < 1)
+                {
+                    return BadRequest("Year must be a positive number.");
+                }
+
+                var expenses = _dashboardService.GetExpenses(year, month);
                 return Ok(new { expenses = expenses });
             }
             catch (Exception ex)
