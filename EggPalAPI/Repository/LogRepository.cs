@@ -61,7 +61,8 @@ namespace EggPalAPI.Repository
                 var log = new Sale
                 {
                     Amount = payload.Amount,
-                    EggSize = payload.EggSize
+                    EggSize = payload.EggSize,
+                    EggSalesCount = payload.EggSalesCount
                 };
                 _context.Sales.Add(log);
                 _context.SaveChanges();

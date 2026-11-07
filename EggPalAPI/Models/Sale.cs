@@ -11,5 +11,7 @@ public partial class Sale
 
     public int Amount { get; set; }
 
+    public int EggSalesCount { get; set; }
+
     public DateOnly LogData { get; set; }
 }
