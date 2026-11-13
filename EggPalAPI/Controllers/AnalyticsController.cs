@@ -71,6 +71,20 @@ namespace EggPalAPI.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpGet("analytics/egg-inventory-left")]
+        public IActionResult GetEggInventoryLeft()
+        {
+            try
+            {
+                var result = _analyticsService.GetEggInventoryLeft();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }
 
