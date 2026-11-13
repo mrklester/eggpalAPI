@@ -51,6 +51,23 @@ namespace EggPalAPI.Repository
 
             return _context.Database.SqlQueryRaw<EggProductionSizeMetricsRow>(sql, yearParam, monthParam).ToList();
         }
+
+        public class EggInventoryLeftRow
+        {
+            public int TotalEggsHarvested { get; set; }
+            public int TotalEggsSold { get; set; }
+            public int EggsLeft { get; set; }
+        }
+
+        public EggInventoryLeftRow GetEggInventoryLeft()
+        {
+            var sqlPath = Path.Combine(AppContext.BaseDirectory, "StoredProcedure", "ExecGetEggInventoryLeft.sql");
+            var sql = File.ReadAllText(sqlPath);
+
+            // Proc returns exactly one row; default to zeros if something unexpected happens.
+            return _context.Database.SqlQueryRaw<EggInventoryLeftRow>(sql).AsEnumerable().FirstOrDefault()
+                ?? new EggInventoryLeftRow { TotalEggsHarvested = 0, TotalEggsSold = 0, EggsLeft = 0 };
+        }
     }
 }
 

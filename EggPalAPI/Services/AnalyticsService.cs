@@ -76,6 +76,17 @@ namespace EggPalAPI.Services
             };
         }
 
+        public AnalyticsEggInventoryLeftResponse GetEggInventoryLeft()
+        {
+            var row = _analyticsRepository.GetEggInventoryLeft();
+            return new AnalyticsEggInventoryLeftResponse
+            {
+                TotalEggsHarvested = row.TotalEggsHarvested,
+                TotalEggsSold = row.TotalEggsSold,
+                EggsLeft = row.EggsLeft
+            };
+        }
+
         private static List<AnalyticsEggProductionSizeMetricsResponse> NormalizeSizeMetrics(List<EggProductionSizeMetricsRow> rows)
         {
             var dict = rows
