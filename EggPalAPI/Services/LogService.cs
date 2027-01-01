@@ -6,6 +6,9 @@ namespace EggPalAPI.Services
 {
     public class LogService
     {
+        private static readonly string[] EggSizes = new[] { "small", "medium", "large", "xlarge" };
+        private static readonly string[] EggLossReasons = new[] { "broken", "eaten", "given away" };
+
         private readonly LogRepository _logRepository;
 
         public LogService(LogRepository logRepository)
@@ -25,6 +28,27 @@ namespace EggPalAPI.Services
         public void LogSales(LogSalesPayload payload)
         {
             _logRepository.LogSales(payload);
+        }
+
+        public void LogEggLoss(LogEggLossPayload payload)
+        {
+            var eggSize = payload.EggSize.Trim().ToLowerInvariant();
+            var reason = payload.Reason.Trim().ToLowerInvariant();
+
+            if (!EggSizes.Contains(eggSize))
+            {
+                throw new ArgumentException("Egg size must be small, medium, large or xlarge.");
+            }
+            if (!EggLossReasons.Contains(reason))
+            {
+                throw new ArgumentException("Reason must be broken, eaten or given away.");
+            }
+            if (payload.Quantity < 1)
+            {
+                throw new ArgumentException("Quantity must be at least 1.");
+            }
+
+            _logRepository.LogEggLoss(eggSize, reason, payload.Quantity);
         }
 
         public PagedResponse<HarvestHistoryItemResponse> GetHarvestHistory(int page, int pageSize, string? search)
@@ -64,6 +88,26 @@ namespace EggPalAPI.Services
                     Date = s.LogData.ToString("yyyy-MM-dd"),
                     EggSize = s.EggSize,
                     Amount = s.Amount
+                }).ToList()
+            };
+        }
+
+        public PagedResponse<EggLossHistoryItemResponse> GetEggLossHistory(int page, int pageSize, string? search)
+        {
+            var (items, total) = _logRepository.GetEggLossHistory(page, pageSize, search);
+
+            return new PagedResponse<EggLossHistoryItemResponse>
+            {
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = total,
+                Items = items.Select(l => new EggLossHistoryItemResponse
+                {
+                    Id = l.Id,
+                    Date = l.LogDate.ToString("yyyy-MM-dd"),
+                    EggSize = l.EggSize,
+                    Reason = l.Reason,
+                    Quantity = l.Quantity
                 }).ToList()
             };
         }
