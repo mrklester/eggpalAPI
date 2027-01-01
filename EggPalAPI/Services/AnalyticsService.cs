@@ -79,11 +79,69 @@ namespace EggPalAPI.Services
         public AnalyticsEggInventoryLeftResponse GetEggInventoryLeft()
         {
             var row = _analyticsRepository.GetEggInventoryLeft();
+            var harvested = _analyticsRepository.GetEggsHarvestedBySize();
+            var sold = _analyticsRepository.GetEggsSoldBySize();
+            var lost = _analyticsRepository.GetEggsLostBySize();
+            var totalLost = lost.Values.Sum();
+
             return new AnalyticsEggInventoryLeftResponse
             {
                 TotalEggsHarvested = row.TotalEggsHarvested,
                 TotalEggsSold = row.TotalEggsSold,
-                EggsLeft = row.EggsLeft
+                TotalEggsLost = totalLost,
+                EggsLeft = row.EggsLeft - totalLost,
+                SalesWithoutEggCount = _analyticsRepository.CountSalesWithoutEggCount(),
+                Sizes = EggSizes.Select(size =>
+                {
+                    var sizeHarvested = harvested.GetValueOrDefault(size);
+                    var sizeSold = sold.GetValueOrDefault(size);
+                    var sizeLost = lost.GetValueOrDefault(size);
+
+                    return new AnalyticsEggInventorySizeResponse
+                    {
+                        Size = size,
+                        Harvested = sizeHarvested,
+                        Sold = sizeSold,
+                        Lost = sizeLost,
+                        Left = sizeHarvested - sizeSold - sizeLost
+                    };
+                }).ToList()
+            };
+        }
+
+        /// <summary>Totals per month, oldest first, ending with the given month.</summary>
+        public List<AnalyticsEggProductionTrendMonthResponse> GetEggProductionTrend(int year, int month, int months)
+        {
+            var endExclusive = new DateOnly(year, month, 1).AddMonths(1);
+            var start = endExclusive.AddMonths(-months);
+
+            var byMonth = _analyticsRepository.GetEggProductionByMonth(start, endExclusive)
+                .ToDictionary(m => (m.Year, m.Month));
+
+            return Enumerable.Range(0, months)
+                .Select(offset => start.AddMonths(offset))
+                .Select(date => byMonth.GetValueOrDefault((date.Year, date.Month))
+                    ?? new AnalyticsEggProductionTrendMonthResponse { Year = date.Year, Month = date.Month })
+                .ToList();
+        }
+
+        public AnalyticsEggPriceInputsResponse GetEggPriceInputs(int year, int month)
+        {
+            var start = new DateOnly(year, month, 1);
+            var endExclusive = start.AddMonths(1);
+
+            var production = _analyticsRepository.GetEggProductionByMonth(start, endExclusive).FirstOrDefault();
+            var (salesAmount, eggsSold) = _analyticsRepository.GetCountedSales(start, endExclusive);
+
+            return new AnalyticsEggPriceInputsResponse
+            {
+                FeedExpenses = _analyticsRepository.GetFeedExpenses(start, endExclusive),
+                DaysLogged = production?.DaysLogged ?? 0,
+                EggsHarvested = production == null
+                    ? 0
+                    : production.Small + production.Medium + production.Large + production.Xlarge,
+                SalesAmount = salesAmount,
+                EggsSold = eggsSold
             };
         }
 

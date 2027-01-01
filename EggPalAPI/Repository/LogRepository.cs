@@ -73,6 +73,18 @@ namespace EggPalAPI.Repository
             }
         }
 
+        public void LogEggLoss(string eggSize, string reason, int quantity)
+        {
+            _context.Egglosses.Add(new Eggloss
+            {
+                EggSize = eggSize,
+                Reason = reason,
+                Quantity = quantity,
+                LogDate = DateOnly.FromDateTime(DateTime.Now)
+            });
+            _context.SaveChanges();
+        }
+
         public (List<Eggharvest> Items, int TotalCount) GetHarvestHistory(int page, int pageSize, string? search)
         {
             var query = _context.Eggharvests.AsNoTracking();
@@ -103,6 +115,23 @@ namespace EggPalAPI.Repository
             }
 
             query = query.OrderByDescending(s => s.LogData).ThenByDescending(s => s.Id);
+
+            var total = query.Count();
+            var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            return (items, total);
+        }
+
+        public (List<Eggloss> Items, int TotalCount) GetEggLossHistory(int page, int pageSize, string? search)
+        {
+            var query = _context.Egglosses.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(l => l.EggSize.Contains(search) || l.Reason.Contains(search));
+            }
+
+            query = query.OrderByDescending(l => l.LogDate).ThenByDescending(l => l.Id);
 
             var total = query.Count();
             var items = query.Skip((page - 1) * pageSize).Take(pageSize).ToList();

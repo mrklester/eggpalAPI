@@ -1,4 +1,5 @@
 using EggPalAPI.Models;
+using EggPalAPI.Models.Response;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.IO;
@@ -67,6 +68,80 @@ namespace EggPalAPI.Repository
             // Proc returns exactly one row; default to zeros if something unexpected happens.
             return _context.Database.SqlQueryRaw<EggInventoryLeftRow>(sql).AsEnumerable().FirstOrDefault()
                 ?? new EggInventoryLeftRow { TotalEggsHarvested = 0, TotalEggsSold = 0, EggsLeft = 0 };
+        }
+
+        public Dictionary<string, int> GetEggsHarvestedBySize()
+        {
+            var row = _context.Eggharvests
+                .AsNoTracking()
+                .GroupBy(_ => 1)
+                .Select(g => new
+                {
+                    Small = g.Sum(h => h.Small),
+                    Medium = g.Sum(h => h.Medium),
+                    Large = g.Sum(h => h.Large),
+                    Xlarge = g.Sum(h => h.Xlarge)
+                })
+                .FirstOrDefault();
+
+            return new Dictionary<string, int>
+            {
+                ["small"] = row?.Small ?? 0,
+                ["medium"] = row?.Medium ?? 0,
+                ["large"] = row?.Large ?? 0,
+                ["xlarge"] = row?.Xlarge ?? 0
+            };
+        }
+
+        public Dictionary<string, int> GetEggsSoldBySize() =>
+            _context.Sales
+                .AsNoTracking()
+                .GroupBy(s => s.EggSize.Trim().ToLower())
+                .Select(g => new { Size = g.Key, Count = g.Sum(s => s.EggSalesCount) })
+                .ToDictionary(x => x.Size, x => x.Count);
+
+        public Dictionary<string, int> GetEggsLostBySize() =>
+            _context.Egglosses
+                .AsNoTracking()
+                .GroupBy(l => l.EggSize)
+                .Select(g => new { Size = g.Key, Count = g.Sum(l => l.Quantity) })
+                .ToDictionary(x => x.Size, x => x.Count);
+
+        public int CountSalesWithoutEggCount() => _context.Sales.Count(s => s.EggSalesCount == 0);
+
+        public List<AnalyticsEggProductionTrendMonthResponse> GetEggProductionByMonth(DateOnly start, DateOnly endExclusive)
+        {
+            return _context.Eggharvests
+                .AsNoTracking()
+                .Where(h => h.HarvestDate >= start && h.HarvestDate < endExclusive)
+                .GroupBy(h => new { h.HarvestDate.Year, h.HarvestDate.Month })
+                .Select(g => new AnalyticsEggProductionTrendMonthResponse
+                {
+                    Year = g.Key.Year,
+                    Month = g.Key.Month,
+                    DaysLogged = g.Select(h => h.HarvestDate).Distinct().Count(),
+                    Small = g.Sum(h => h.Small),
+                    Medium = g.Sum(h => h.Medium),
+                    Large = g.Sum(h => h.Large),
+                    Xlarge = g.Sum(h => h.Xlarge)
+                })
+                .ToList();
+        }
+
+        public int GetFeedExpenses(DateOnly start, DateOnly endExclusive) =>
+            _context.Expenses
+                .AsNoTracking()
+                .Where(e => e.Category == "feeds" && e.LogDate >= start && e.LogDate < endExclusive)
+                .Sum(e => (int?)e.Amount) ?? 0;
+
+        /// <summary>Only sales that have an egg count, so amount / count is a real price per egg.</summary>
+        public (int Amount, int Eggs) GetCountedSales(DateOnly start, DateOnly endExclusive)
+        {
+            var sales = _context.Sales
+                .AsNoTracking()
+                .Where(s => s.EggSalesCount > 0 && s.LogData >= start && s.LogData < endExclusive);
+
+            return (sales.Sum(s => (int?)s.Amount) ?? 0, sales.Sum(s => (int?)s.EggSalesCount) ?? 0);
         }
     }
 }

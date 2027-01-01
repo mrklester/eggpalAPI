@@ -17,6 +17,8 @@ public partial class EggpalContext : DbContext
 
     public virtual DbSet<Eggharvest> Eggharvests { get; set; }
 
+    public virtual DbSet<Eggloss> Egglosses { get; set; }
+
     public virtual DbSet<Eggsize> Eggsizes { get; set; }
 
     public virtual DbSet<Expense> Expenses { get; set; }
@@ -36,6 +38,20 @@ public partial class EggpalContext : DbContext
             entity.ToTable("eggharvest");
 
             entity.Property(e => e.Xlarge).HasColumnName("XLarge");
+        });
+
+        modelBuilder.Entity<Eggloss>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.ToTable("eggloss");
+
+            entity.Property(e => e.EggSize)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Reason)
+                .HasMaxLength(100)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Eggsize>(entity =>

@@ -58,6 +58,20 @@ namespace EggPalAPI.Controllers
             }
         }
 
+        [HttpPost("log-egg-loss")]
+        public IActionResult LogEggLoss([FromBody] LogEggLossPayload payload)
+        {
+            try
+            {
+                _logService.LogEggLoss(payload);
+                return Ok(new { message = "Log Egg Loss Successful" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
         [HttpGet("get-harvest-history")]
         public IActionResult GetHarvestHistory([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
         {
@@ -88,6 +102,25 @@ namespace EggPalAPI.Controllers
                 }
 
                 PagedResponse<SalesHistoryItemResponse> result = _logService.GetSalesHistory(page, pageSize, search);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("get-egg-loss-history")]
+        public IActionResult GetEggLossHistory([FromQuery] int page = 1, [FromQuery] int pageSize = 10, [FromQuery] string? search = null)
+        {
+            try
+            {
+                if (page < 1 || pageSize < 1)
+                {
+                    return BadRequest("Invalid pagination parameters.");
+                }
+
+                PagedResponse<EggLossHistoryItemResponse> result = _logService.GetEggLossHistory(page, pageSize, search);
                 return Ok(result);
             }
             catch (Exception ex)
