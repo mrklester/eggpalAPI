@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using EggPalAPI.Models.Payload;
 using EggPalAPI.Services;
 
 namespace EggPalAPI.Controllers
@@ -12,6 +13,33 @@ namespace EggPalAPI.Controllers
         public DashboardController(DashboardService dashboardService)
         {
             _dashboardService = dashboardService;
+        }
+
+        [HttpGet("get-first-egg")]
+        public IActionResult GetFirstEgg()
+        {
+            try
+            {
+                return Ok(_dashboardService.GetFirstEgg());
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("save-arrival-date")]
+        public IActionResult SaveArrivalDate([FromBody] SaveArrivalDatePayload payload)
+        {
+            try
+            {
+                _dashboardService.SaveArrivalDate(payload.ArrivalDate);
+                return Ok(new { message = "Arrival date saved." });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet("get-profit")]

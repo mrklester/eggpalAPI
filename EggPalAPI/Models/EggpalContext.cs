@@ -23,6 +23,8 @@ public partial class EggpalContext : DbContext
 
     public virtual DbSet<Expense> Expenses { get; set; }
 
+    public virtual DbSet<Flock> Flocks { get; set; }
+
     public virtual DbSet<Sale> Sales { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -74,6 +76,13 @@ public partial class EggpalContext : DbContext
             entity.Property(e => e.Category)
                 .HasMaxLength(100)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Flock>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.ToTable("flock");
         });
 
         modelBuilder.Entity<Sale>(entity =>

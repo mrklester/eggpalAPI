@@ -24,7 +24,7 @@ namespace EggPalAPI.Repository
                     Large = payload.Large,
                     Xlarge = payload.XLarge,
                     TotalQuantity = payload.Small + payload.Medium + payload.Large + payload.XLarge,
-                    HarvestDate = DateOnly.FromDateTime(DateTime.UtcNow)
+                    HarvestDate = DateOnly.FromDateTime(DateTime.Now)
                 };
                 _context.Eggharvests.Add(log);
                 _context.SaveChanges();

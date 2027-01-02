@@ -30,6 +30,37 @@ namespace EggPalAPI.Repository
             _context = context;
         }
 
+        public DateOnly? GetArrivalDate()
+        {
+            return _context.Flocks
+                .AsNoTracking()
+                .OrderBy(f => f.Id)
+                .Select(f => (DateOnly?)f.ArrivalDate)
+                .FirstOrDefault();
+        }
+
+        public void SaveArrivalDate(DateOnly arrivalDate)
+        {
+            var flock = _context.Flocks.OrderBy(f => f.Id).FirstOrDefault();
+            if (flock == null)
+            {
+                flock = new Flock();
+                _context.Flocks.Add(flock);
+            }
+
+            flock.ArrivalDate = arrivalDate;
+            _context.SaveChanges();
+        }
+
+        /// <summary>Days logged with 0 eggs are skipped.</summary>
+        public DateOnly? GetFirstEggDate(DateOnly arrivalDate)
+        {
+            return _context.Eggharvests
+                .AsNoTracking()
+                .Where(h => h.HarvestDate >= arrivalDate && h.TotalQuantity > 0)
+                .Min(h => (DateOnly?)h.HarvestDate);
+        }
+
         public int GetSalesForMonth(int year, int month)
         {
             var start = new DateOnly(year, month, 1);
